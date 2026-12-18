@@ -17,7 +17,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /** Compatible with Shared/SecurePairing.swift: HMAC, HKDF and ordered AES-GCM records. */
-internal class SecureLink(private val socket: Socket, secret: ByteArray, private val onPacket: (Packet) -> Unit) : AutoCloseable {
+internal class SecureLink(private val socket: Socket, private val secret: ByteArray, private val onPacket: (Packet) -> Unit) : AutoCloseable {
     private val input = BufferedInputStream(socket.getInputStream())
     private val output = BufferedOutputStream(socket.getOutputStream())
     private var sent = 0
