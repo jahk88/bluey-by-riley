@@ -7,7 +7,7 @@ targets Android and iOS; Android is the first client to use it.
 ## First device run
 
 1. Build and open the macOS app using the repository root README.
-2. Choose **Pair iPhone (QR)…** in the Mac menu. The same QR works on Android.
+2. Choose **Pair Phone (QR)…** in the Mac menu. The same QR works on Android.
 3. Open the kmp directory in Android Studio and install androidApp on a
    physical Android device with Google Play services.
 4. Put both devices on the same local network and tap **Vincular Mac**.
