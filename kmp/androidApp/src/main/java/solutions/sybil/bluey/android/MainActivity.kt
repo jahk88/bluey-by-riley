@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
@@ -14,10 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
@@ -95,24 +91,3 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { discovery?.close(); super.onDestroy() }
 }
 
-@Composable
-private fun BlueyFace(face: FaceState, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width; val h = size.height
-        drawRoundRect(
-            brush = Brush.linearGradient(listOf(Color(0xFF6C86F5), Color(0xFF4254D6), Color(0xFF2B2F8F))),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * .25f)
-        )
-        drawCircle(Color(0xFF6C86F5), radius = h * .38f, center = Offset(w * .5f, h * .67f))
-        drawEye(Offset(w * .36f, h * .43f), h, face)
-        drawEye(Offset(w * .64f, h * .43f), h, face)
-    }
-}
-private fun DrawScope.drawEye(center: Offset, height: Float, face: FaceState) {
-    val radius = height * .18f
-    drawCircle(Color.White, radius, center)
-    val dx = face.gazeX.coerceIn(-1.0, 1.0).toFloat() * radius * .35f
-    val dy = face.gazeY.coerceIn(-1.0, 1.0).toFloat() * radius * .35f
-    drawCircle(Color(0xFF11182E), radius * .31f, Offset(center.x + dx, center.y + dy))
-    drawCircle(Color.White, radius * .08f, Offset(center.x + dx - radius * .1f, center.y + dy - radius * .1f))
-}
