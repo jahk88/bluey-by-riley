@@ -9,14 +9,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import solutions.sybil.bluey.shared.FaceState
 import solutions.sybil.bluey.shared.Packet
@@ -36,16 +39,28 @@ class MainActivity : ComponentActivity() {
         pairing = PairingStore(this)
         pairing.load()?.let { connect(it) }
         setContent {
-            MaterialTheme {
-                Box(Modifier.fillMaxSize().background(Color(0xFF0D1229))) {
-                    BlueyFace(face, Modifier.fillMaxSize().padding(22.dp))
-                    Column(Modifier.align(Alignment.TopStart).padding(16.dp)) {
-                        Text(status, color = Color.White)
-                        if (message.isNotBlank()) Text(message, color = Color.White)
+            MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme()) {
+                Column(
+                    Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                ) {
+                    Column {
+                        Text(status, color = Color.White, fontSize = 16.sp)
+                        if (message.isNotBlank()) Text(message, color = Color(0xFFA9BCFF), fontSize = 13.sp)
                     }
-                    Row(Modifier.align(Alignment.BottomStart).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = ::scan) { Text(if (paired) "Vincular otra Mac" else "Vincular Mac") }
-                        if (paired) Button(onClick = { discovery?.send(Packet(command = "focusSync")) }) { Text("Actualizar") }
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        val width = minOf(maxWidth, maxHeight * (844f / 390f))
+                        BlueyFace(face, Modifier.width(width).aspectRatio(844f / 390f))
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(onClick = ::scan) { Text(if (paired) "Vincular otra Mac" else "Vincular Mac") }
+                        if (paired) {
+                            Spacer(Modifier.width(12.dp))
+                            Button(onClick = { discovery?.send(Packet(command = "focusSync")) }) { Text("Actualizar") }
+                        }
                     }
                 }
             }
@@ -63,14 +78,14 @@ class MainActivity : ComponentActivity() {
     }
     private fun connect(record: PairingRecord) {
         discovery?.close()
-        paired = true
+        paired = false
         message = ""
         discovery = MacDiscovery(this, record,
-            onStatus = { runOnUiThread { status = it } },
+            onStatus = { runOnUiThread { status = it; paired = false } },
             onPacket = { packet ->
                 runOnUiThread {
                     packet.face?.let { face = it }
-                    if (packet.command == "paired") status = "Conectado a la Mac"
+                    if (packet.command == "paired") { status = "Conectado a la Mac"; paired = true }
                     if (packet.command == "focusState") message = "Sesión de enfoque sincronizada"
                     if (packet.command == "focusChirp") message = packet.text.orEmpty()
                     if (packet.command == "sleep") face = FaceState(mood = "sleepy")
@@ -84,8 +99,11 @@ class MainActivity : ComponentActivity() {
 private fun BlueyFace(face: FaceState, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width; val h = size.height
-        drawRoundRect(Color(0xFF3459D6), cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * .28f))
-        drawCircle(Color(0xFF6387EF), radius = h * .38f, center = Offset(w * .5f, h * .65f))
+        drawRoundRect(
+            brush = Brush.linearGradient(listOf(Color(0xFF6C86F5), Color(0xFF4254D6), Color(0xFF2B2F8F))),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * .25f)
+        )
+        drawCircle(Color(0xFF6C86F5), radius = h * .38f, center = Offset(w * .5f, h * .67f))
         drawEye(Offset(w * .36f, h * .43f), h, face)
         drawEye(Offset(w * .64f, h * .43f), h, face)
     }
