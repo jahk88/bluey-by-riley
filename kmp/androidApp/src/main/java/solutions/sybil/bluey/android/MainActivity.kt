@@ -1,21 +1,22 @@
 package solutions.sybil.bluey.android
 
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import solutions.sybil.bluey.shared.FaceState
 import solutions.sybil.bluey.shared.Packet
@@ -32,35 +33,54 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        hideSystemBars()
         pairing = PairingStore(this)
         pairing.load()?.let { connect(it) }
         setContent {
             MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme()) {
-                Column(
-                    Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
-                ) {
-                    Column {
-                        Text(status, color = Color.White, fontSize = 16.sp)
-                        if (message.isNotBlank()) Text(message, color = Color(0xFFA9BCFF), fontSize = 13.sp)
+                var menuOpen by remember { mutableStateOf(false) }
+                Box(Modifier.fillMaxSize().background(Color.Black)) {
+                    BlueyFace(face, Modifier.fillMaxSize())
+                    if (!paired) {
+                        Button(onClick = ::scan, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp)) {
+                            Text("Vincular Mac")
+                        }
                     }
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        val width = minOf(maxWidth, maxHeight * (844f / 390f))
-                        BlueyFace(face, Modifier.width(width).aspectRatio(844f / 390f))
-                    }
-                    Row(
-                        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedButton(onClick = ::scan) { Text(if (paired) "Vincular otra Mac" else "Vincular Mac") }
-                        if (paired) {
-                            Spacer(Modifier.width(12.dp))
-                            Button(onClick = { discovery?.send(Packet(command = "focusSync")) }) { Text("Actualizar") }
+                    Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 12.dp)) {
+                        Button(onClick = { menuOpen = true }, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                            Text("⋮")
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(text = { Text(status) }, onClick = { })
+                            if (message.isNotBlank()) {
+                                DropdownMenuItem(text = { Text(message) }, onClick = { })
+                            }
+                            DropdownMenuItem(
+                                text = { Text(if (paired) "Vincular otra Mac" else "Vincular Mac") },
+                                onClick = { menuOpen = false; scan() }
+                            )
+                            if (paired) DropdownMenuItem(
+                                text = { Text("Actualizar") },
+                                onClick = { menuOpen = false; discovery?.send(Packet(command = "focusSync")) }
+                            )
                         }
                     }
                 }
             }
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hideSystemBars() {
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
     }
     private fun scan() {
         GmsBarcodeScanning.getClient(this).startScan()
