@@ -6,7 +6,11 @@ plugins {
 kotlin {
     android {
         namespace = "solutions.sybil.bluey.shared"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 26
     }
     iosArm64()
