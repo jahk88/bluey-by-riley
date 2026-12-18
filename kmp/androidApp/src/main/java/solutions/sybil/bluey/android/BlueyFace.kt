@@ -59,11 +59,12 @@ internal fun BlueyFace(face: FaceState, modifier: Modifier = Modifier) {
             touch = null
         }
     }) {
-        val scale = minOf(size.width / 844f, size.height / 390f)
+        // Match iOS FaceView.draw: cover the display and anchor the face to the bottom.
+        val scale = max(size.width / 844f, size.height / 390f)
         val x = touch?.let { ((it.x / size.width - .5f) * 2f).coerceIn(-1f, 1f) } ?: gazeX
         val y = touch?.let { ((it.y / size.height - .5f) * 2f).coerceIn(-1f, 1f) } ?: gazeY
         drawContext.canvas.save()
-        drawContext.canvas.translate((size.width - 844f * scale) / 2f, (size.height - 390f * scale) / 2f)
+        drawContext.canvas.translate((size.width - 844f * scale) / 2f, size.height - 390f * scale)
         drawContext.canvas.scale(scale, scale)
         drawExpression(face.mood, x, y, talk, time)
         drawContext.canvas.restore()
